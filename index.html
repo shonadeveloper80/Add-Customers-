@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeonVault — Customer Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff006e;
+    --neon-green: #39ff14;
+    --neon-purple: #bf5fff;
+    --neon-yellow: #ffe600;
+    --bg-deep: #020409;
+    --bg-card: #080d1a;
+    --bg-input: #0b1221;
+    --text-main: #c8e0ff;
+    --text-dim: #4a6080;
+    --border-dim: #0f2040;
+    --glow-cyan: 0 0 8px #00f5ff, 0 0 20px #00f5ff55, 0 0 40px #00f5ff22;
+    --glow-pink: 0 0 8px #ff006e, 0 0 20px #ff006e55, 0 0 40px #ff006e22;
+    --glow-green: 0 0 8px #39ff14, 0 0 20px #39ff1455;
+    --glow-purple: 0 0 8px #bf5fff, 0 0 20px #bf5fff55;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%,100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 20%, #00f5ff0a 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, #ff006e0a 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, #bf5fff06 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgOrb 15s ease-in-out infinite;
+  }
+
+  @keyframes bgOrb {
+    0%,100% { transform: rotate(0deg); }
+    50% { transform: rotate(180deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    position: relative;
+  }
+
+  .logo-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--glow-cyan);
+    animation: iconPulse 3s ease-in-out infinite;
+    background: #00f5ff0d;
+  }
+
+  @keyframes iconPulse {
+    0%,100% { box-shadow: var(--glow-cyan); }
+    50% { box-shadow: 0 0 16px #00f5ff, 0 0 40px #00f5ff77, 0 0 80px #00f5ff33; }
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+  }
+
+  .tagline {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  .tagline span { color: var(--neon-cyan); }
+
+  .header-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-pink), transparent);
+    margin-top: 20px;
+    position: relative;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 18px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.cyan::before { background: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+  .stat-card.pink::before { background: var(--neon-pink); box-shadow: var(--glow-pink); }
+  .stat-card.green::before { background: var(--neon-green); box-shadow: var(--glow-green); }
+
+  .stat-card:hover { transform: translateY(-3px); border-color: #1a3050; }
+  .stat-card.cyan:hover { box-shadow: 0 8px 32px #00f5ff15; }
+  .stat-card.pink:hover { box-shadow: 0 8px 32px #ff006e15; }
+  .stat-card.green:hover { box-shadow: 0 8px 32px #39ff1415; }
+
+  .stat-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); }
+  .stat-value { font-family: 'Orbitron', sans-serif; font-size: 32px; font-weight: 700; margin-top: 4px; }
+  .stat-card.cyan .stat-value { color: var(--neon-cyan); text-shadow: var(--glow-cyan); }
+  .stat-card.pink .stat-value { color: var(--neon-pink); text-shadow: var(--glow-pink); }
+  .stat-card.green .stat-value { color: var(--neon-green); text-shadow: var(--glow-green); }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* FORM PANEL */
+  .form-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+    box-shadow: 0 0 12px #00f5ff88;
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--neon-cyan);
+    box-shadow: var(--glow-cyan);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .form-row { margin-bottom: 20px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .form-label .req { color: var(--neon-pink); margin-left: 3px; }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 16px;
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 14px 12px 40px;
+    outline: none;
+    transition: all 0.3s;
+    letter-spacing: 0.02em;
+  }
+
+  textarea {
+    resize: none;
+    height: 80px;
+    padding-top: 12px;
+  }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 40px;
+  }
+
+  .select-arrow {
+    position: absolute;
+    right: 14px;
+    pointer-events: none;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight: 400; }
+  select option { background: #0b1221; color: var(--text-main); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 0 2px #00f5ff22, inset 0 0 12px #00f5ff08;
+    background: #0d1828;
+  }
+
+  input:focus ~ .input-icon, textarea:focus ~ .input-icon { opacity: 1; }
+
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* AVATAR SECTION */
+  .avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #0a1525;
+    border-radius: 12px;
+    border: 1px dashed var(--border-dim);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .avatar-section:hover { border-color: var(--neon-cyan); background: #0d1a30; }
+
+  .avatar-preview {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00f5ff22, #ff006e22);
+    border: 2px solid var(--neon-cyan);
+    box-shadow: var(--glow-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .avatar-text { flex: 1; }
+  .avatar-text strong { display: block; font-size: 14px; color: var(--text-main); }
+  .avatar-text small { font-size: 12px; color: var(--text-dim); }
+
+  /* TAGS */
+  .tags-input-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+    cursor: default;
+    animation: tagIn 0.3s ease;
+  }
+
+  @keyframes tagIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .tag.cyan { background: #00f5ff15; color: var(--neon-cyan); border-color: #00f5ff44; }
+  .tag.pink { background: #ff006e15; color: var(--neon-pink); border-color: #ff006e44; }
+  .tag.green { background: #39ff1415; color: var(--neon-green); border-color: #39ff1444; }
+  .tag.purple { background: #bf5fff15; color: var(--neon-purple); border-color: #bf5fff44; }
+
+  .tag-remove { cursor: pointer; opacity: 0.6; font-size: 14px; transition: opacity 0.2s; }
+  .tag-remove:hover { opacity: 1; }
+
+  .tag-input-field {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    width: auto !important;
+    min-width: 80px;
+    padding: 4px 6px !important;
+    font-size: 13px;
+  }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    min-height: 46px;
+    align-items: center;
+    transition: all 0.3s;
+  }
+
+  .tags-container:focus-within {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 0 2px #00f5ff22;
+  }
+
+  /* SUBMIT BUTTON */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    background: linear-gradient(135deg, #00f5ff, #0080ff);
+    color: #000;
+    box-shadow: 0 0 20px #00f5ff44;
+    margin-top: 10px;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px #00f5ff88, 0 8px 30px #00f5ff33;
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+
+  .btn-submit:hover::before { left: 100%; }
+
+  .btn-submit.loading { pointer-events: none; opacity: 0.7; }
+
+  /* RIGHT PANEL */
+  .list-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .list-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+  }
+
+  .list-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .list-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .list-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--neon-pink);
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-wrap input {
+    width: 220px;
+    padding: 9px 14px 9px 36px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .search-wrap input:focus { border-color: var(--neon-pink); box-shadow: 0 0 0 2px #ff006e22; }
+  .search-icon { position: absolute; left: 12px; font-size: 14px; color: var(--text-dim); pointer-events: none; }
+
+  /* CUSTOMER CARDS */
+  .customers-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 580px;
+    overflow-y: auto;
+  }
+
+  .customers-list::-webkit-scrollbar { width: 4px; }
+  .customers-list::-webkit-scrollbar-track { background: transparent; }
+  .customers-list::-webkit-scrollbar-thumb { background: var(--neon-cyan); border-radius: 2px; }
+
+  .customer-card {
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 50px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: cardIn 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .customer-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .customer-card:hover { border-color: #1e3a5f; transform: translateX(-2px); background: #050b14; }
+  .customer-card:hover::before { opacity: 1; background: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+
+  .customer-avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: linear-gradient(135deg, #0d1828, #162035);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .customer-card:hover .customer-avatar { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+  .customer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .customer-info .name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  .customer-info .detail {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .customer-info .detail span { display: flex; align-items: center; gap: 4px; }
+
+  .customer-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+
+  .status-active { background: #39ff1415; color: var(--neon-green); border-color: #39ff1444; }
+  .status-inactive { background: #ff006e15; color: var(--neon-pink); border-color: #ff006e44; }
+  .status-pending { background: #ffe60015; color: var(--neon-yellow); border-color: #ffe60044; }
+  .status-vip { background: #bf5fff15; color: var(--neon-purple); border-color: #bf5fff44; box-shadow: var(--glow-purple); }
+
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .customer-card:hover .card-actions { opacity: 1; }
+
+  .btn-icon {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .btn-icon:hover.edit { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+  .btn-icon:hover.delete { border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: var(--glow-pink); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 30px;
+    display: none;
+  }
+
+  .empty-state.show { display: block; }
+
+  .empty-icon { font-size: 60px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-state h3 { font-family: 'Orbitron', sans-serif; font-size: 16px; color: var(--text-dim); margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; color: var(--text-dim); opacity: 0.6; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--neon-cyan);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: var(--glow-cyan), 0 30px 80px #000;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.3s;
+    position: relative;
+  }
+
+  .modal-overlay.show .modal { transform: scale(1) translateY(0); }
+
+  .modal h2 { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--neon-cyan); margin-bottom: 16px; }
+  .modal p { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+  .modal-customer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: #0a1525;
+    border-radius: 10px;
+    margin: 16px 0;
+    border: 1px solid var(--border-dim);
+  }
+
+  .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-cancel:hover { border-color: var(--text-dim); color: var(--text-main); }
+
+  .btn-danger {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--neon-pink);
+    border-radius: 8px;
+    background: #ff006e15;
+    color: var(--neon-pink);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-danger:hover { background: #ff006e30; box-shadow: var(--glow-pink); }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards;
+    backdrop-filter: blur(10px);
+    letter-spacing: 0.05em;
+  }
+
+  .toast.success { background: #39ff1420; border-color: #39ff1466; color: var(--neon-green); box-shadow: var(--glow-green); }
+  .toast.error { background: #ff006e20; border-color: #ff006e66; color: var(--neon-pink); box-shadow: var(--glow-pink); }
+  .toast.info { background: #00f5ff20; border-color: #00f5ff66; color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+
+  @keyframes toastIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+  /* FILTER PILLS */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-dim);
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border-dim);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .filter-pill:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+  .filter-pill.active { background: var(--neon-cyan); color: #000; border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+
+  /* PARTICLES */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: float linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes float {
+    from { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: 1fr; gap: 10px; }
+    .form-row-2 { grid-template-columns: 1fr; }
+  }
+
+  /* EDIT MODE */
+  .btn-submit.edit-mode { background: linear-gradient(135deg, var(--neon-purple), #7b2ff7); color: #fff; box-shadow: var(--glow-purple); }
+  .btn-clear { width: 100%; padding: 10px; border: 1px solid var(--border-dim); border-radius: 8px; background: transparent; color: var(--text-dim); font-family: 'Rajdhani', sans-serif; font-size: 13px; letter-spacing: 0.1em; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+  .btn-clear:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+
+  .scan-line {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0.15;
+    animation: scan 6s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes scan { from { top: 0; } to { top: 100%; } }
+</style>
+</head>
+<body>
+
+<div class="scan-line"></div>
+
+<div class="container">
+  <header>
+    <div class="logo-line">
+      <div class="logo-icon">⚡</div>
+      <h1>NEONVAULT</h1>
+    </div>
+    <div class="tagline"><span>//</span> CUSTOMER INTELLIGENCE SYSTEM <span>//</span></div>
+    <div class="header-line"></div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-card cyan">
+      <div class="stat-label">Total Customers</div>
+      <div class="stat-value" id="stat-total">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Active Accounts</div>
+      <div class="stat-value" id="stat-active">0</div>
+    </div>
+    <div class="stat-card pink">
+      <div class="stat-label">VIP Members</div>
+      <div class="stat-value" id="stat-vip">0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- FORM -->
+    <div class="form-panel">
+      <div class="panel-title"><div class="dot"></div> <span id="form-mode-title">NEW CUSTOMER</span></div>
+
+      <div class="avatar-section" onclick="document.getElementById('avatar-upload').click()">
+        <div class="avatar-preview" id="avatar-preview">👤</div>
+        <div class="avatar-text">
+          <strong>Profile Photo</strong>
+          <small>Click to upload image</small>
+        </div>
+      </div>
+      <input type="file" id="avatar-upload" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+
+      <div class="form-row-2">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">First Name<span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="fname" placeholder="John" maxlength="30">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Last Name<span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="lname" placeholder="Doe" maxlength="30">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Email Address<span class="req">*</span></label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" id="email" placeholder="john@example.com">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Phone</label>
+          <div class="input-wrap">
+            <span class="input-icon">📞</span>
+            <input type="tel" id="phone" placeholder="+1 555 0000">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Status<span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🔮</span>
+            <select id="status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="pending">Pending</option>
+              <option value="vip">VIP</option>
+            </select>
+            <span class="select-arrow">▼</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Company</label>
+        <div class="input-wrap">
+          <span class="input-icon">🏢</span>
+          <input type="text" id="company" placeholder="Acme Corp" maxlength="50">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Location</label>
+        <div class="input-wrap">
+          <span class="input-icon">📍</span>
+          <input type="text" id="location" placeholder="New York, USA" maxlength="50">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Tags <small style="opacity:0.5">(press Enter)</small></label>
+        <div class="tags-container" id="tags-container" onclick="document.getElementById('tag-input').focus()">
+          <input type="text" id="tag-input" class="tag-input-field" placeholder="+ add tag">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Notes</label>
+        <div class="input-wrap">
+          <span class="input-icon">📝</span>
+          <textarea id="notes" placeholder="Any additional notes..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="submit-btn" onclick="handleSubmit()">
+        ⚡ ADD CUSTOMER
+      </button>
+      <button class="btn-clear" id="clear-btn" onclick="clearForm()" style="display:none">
+        ✕ Cancel Edit
+      </button>
+    </div>
+
+    <!-- LIST -->
+    <div class="list-panel">
+      <div class="list-header">
+        <div class="list-header-left">
+          <div class="panel-title" style="margin-bottom:0">
+            <div class="dot" style="background:var(--neon-pink);box-shadow:var(--glow-pink)"></div>
+            CUSTOMER REGISTRY
+          </div>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search customers..." id="search-input" oninput="renderList()" style="padding-left:36px">
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-pill" onclick="setFilter('active', this)">Active</button>
+        <button class="filter-pill" onclick="setFilter('vip', this)">VIP</button>
+        <button class="filter-pill" onclick="setFilter('pending', this)">Pending</button>
+        <button class="filter-pill" onclick="setFilter('inactive', this)">Inactive</button>
+      </div>
+
+      <div class="customers-list" id="customers-list">
+        <div class="empty-state show" id="empty-state">
+          <div class="empty-icon">🌌</div>
+          <h3>NO CUSTOMERS YET</h3>
+          <p>Add your first customer using the form on the left.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h2>⚠ CONFIRM DELETION</h2>
+    <p>Are you sure you want to permanently remove this customer from the registry?</p>
+    <div class="modal-customer" id="modal-customer-info"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">DELETE</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  let customers = JSON.parse(localStorage.getItem('neonvault-customers') || '[]');
+  let tags = [];
+  let currentFilter = 'all';
+  let editId = null;
+  let deleteId = null;
+  let avatarData = null;
+  let tagColors = ['cyan', 'pink', 'green', 'purple'];
+
+  // PARTICLES
+  function createParticles() {
+    const colors = ['#00f5ff', '#ff006e', '#39ff14', '#bf5fff', '#ffe600'];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 3 + 1;
+      p.style.cssText = `
+        width: ${size}px; height: ${size}px;
+        left: ${Math.random() * 100}%;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration: ${Math.random() * 15 + 10}s;
+        animation-delay: ${Math.random() * 10}s;
+        opacity: 0;
+        box-shadow: 0 0 ${size * 3}px currentColor;
+      `;
+      document.body.appendChild(p);
+    }
+  }
+  createParticles();
+
+  // TAGS
+  document.getElementById('tag-input').addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ',') && this.value.trim()) {
+      e.preventDefault();
+      addTag(this.value.trim());
+      this.value = '';
+    } else if (e.key === 'Backspace' && !this.value && tags.length) {
+      removeTag(tags.length - 1);
+    }
+  });
+
+  function addTag(text) {
+    if (tags.includes(text) || tags.length >= 6) return;
+    tags.push(text);
+    renderTags();
+  }
+
+  function removeTag(idx) {
+    tags.splice(idx, 1);
+    renderTags();
+  }
+
+  function renderTags() {
+    const container = document.getElementById('tags-container');
+    const input = document.getElementById('tag-input');
+    container.innerHTML = '';
+    tags.forEach((t, i) => {
+      const tag = document.createElement('span');
+      tag.className = `tag ${tagColors[i % tagColors.length]}`;
+      tag.innerHTML = `${t} <span class="tag-remove" onclick="removeTag(${i})">×</span>`;
+      container.appendChild(tag);
+    });
+    container.appendChild(input);
+    input.focus();
+  }
+
+  // AVATAR
+  function handleAvatarUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      avatarData = ev.target.result;
+      const preview = document.getElementById('avatar-preview');
+      preview.innerHTML = `<img src="${avatarData}" alt="avatar">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // FORM SUBMIT
+  function handleSubmit() {
+    const fname = document.getElementById('fname').value.trim();
+    const lname = document.getElementById('lname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const status = document.getElementById('status').value;
+
+    if (!fname || !lname) { showToast('First and last name are required!', 'error'); shake('fname'); shake('lname'); return; }
+    if (!email || !validateEmail(email)) { showToast('Please enter a valid email address!', 'error'); shake('email'); return; }
+
+    const customer = {
+      id: editId || Date.now().toString(),
+      fname, lname, email,
+      phone: document.getElementById('phone').value.trim(),
+      company: document.getElementById('company').value.trim(),
+      location: document.getElementById('location').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+      status,
+      tags: [...tags],
+      avatar: avatarData,
+      createdAt: editId ? (customers.find(c => c.id === editId)?.createdAt || Date.now()) : Date.now(),
+    };
+
+    if (editId) {
+      const idx = customers.findIndex(c => c.id === editId);
+      if (idx !== -1) customers[idx] = customer;
+      showToast('Customer updated successfully!', 'info');
+    } else {
+      customers.unshift(customer);
+      showToast(`${fname} ${lname} added to registry!`, 'success');
+    }
+
+    save();
+    clearForm();
+    renderList();
+    updateStats();
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = 'shake 0.4s ease';
+    el.style.borderColor = 'var(--neon-pink)';
+    el.style.boxShadow = '0 0 0 2px #ff006e22';
+    setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 1500);
+  }
+
+  function clearForm() {
+    ['fname','lname','email','phone','company','location','notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('status').value = 'active';
+    tags = [];
+    renderTags();
+    avatarData = null;
+    document.getElementById('avatar-preview').innerHTML = '👤';
+    editId = null;
+    document.getElementById('submit-btn').textContent = '⚡ ADD CUSTOMER';
+    document.getElementById('submit-btn').classList.remove('edit-mode');
+    document.getElementById('clear-btn').style.display = 'none';
+    document.getElementById('form-mode-title').textContent = 'NEW CUSTOMER';
+  }
+
+  function editCustomer(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    editId = id;
+    document.getElementById('fname').value = c.fname;
+    document.getElementById('lname').value = c.lname;
+    document.getElementById('email').value = c.email;
+    document.getElementById('phone').value = c.phone || '';
+    document.getElementById('company').value = c.company || '';
+    document.getElementById('location').value = c.location || '';
+    document.getElementById('notes').value = c.notes || '';
+    document.getElementById('status').value = c.status;
+    tags = [...(c.tags || [])];
+    renderTags();
+    avatarData = c.avatar || null;
+    const preview = document.getElementById('avatar-preview');
+    preview.innerHTML = c.avatar ? `<img src="${c.avatar}" alt="avatar">` : getEmoji(c.fname);
+    document.getElementById('submit-btn').textContent = '✏ UPDATE CUSTOMER';
+    document.getElementById('submit-btn').classList.add('edit-mode');
+    document.getElementById('clear-btn').style.display = 'block';
+    document.getElementById('form-mode-title').textContent = 'EDIT CUSTOMER';
+    document.querySelector('.form-panel').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // DELETE
+  function deleteCustomer(id) {
+    deleteId = id;
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('modal-customer-info').innerHTML = `
+      <div style="font-size:28px;width:44px;height:44px;border-radius:50%;background:#0a1525;border:2px solid var(--neon-pink);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        ${c.avatar ? `<img src="${c.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : getEmoji(c.fname)}
+      </div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--text-main)">${c.fname} ${c.lname}</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:3px">${c.email}</div>
+      </div>
+    `;
+    document.getElementById('delete-modal').style.opacity = '';
+    document.getElementById('delete-modal').style.pointerEvents = '';
+    document.getElementById('delete-modal').classList.add('show');
+  }
+
+  function confirmDelete() {
+    customers = customers.filter(c => c.id !== deleteId);
+    save();
+    renderList();
+    updateStats();
+    closeModal();
+    showToast('Customer removed from registry.', 'error');
+    if (editId === deleteId) clearForm();
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('delete-modal');
+    modal.classList.remove('show');
+    modal.style.opacity = '0';
+    modal.style.pointerEvents = 'none';
+    deleteId = null;
+  }
+  document.getElementById('delete-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+  // FILTER
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderList();
+  }
+
+  // RENDER
+  function renderList() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    let filtered = customers.filter(c => {
+      const matchSearch = !search ||
+        `${c.fname} ${c.lname} ${c.email} ${c.company || ''} ${c.location || ''}`.toLowerCase().includes(search);
+      const matchFilter = currentFilter === 'all' || c.status === currentFilter;
+      return matchSearch && matchFilter;
+    });
+
+    const list = document.getElementById('customers-list');
+    const empty = document.getElementById('empty-state');
+
+    if (filtered.length === 0) {
+      list.innerHTML = '';
+      list.appendChild(empty);
+      empty.classList.add('show');
+      empty.querySelector('h3').textContent = search || currentFilter !== 'all' ? 'NO RESULTS FOUND' : 'NO CUSTOMERS YET';
+      empty.querySelector('p').textContent = search ? 'Try a different search term.' : 'Add your first customer using the form.';
+      return;
+    }
+
+    empty.classList.remove('show');
+    list.innerHTML = '';
+    filtered.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'customer-card';
+      card.dataset.id = c.id;
+      card.innerHTML = `
+        <div class="customer-avatar">
+          ${c.avatar ? `<img src="${c.avatar}" alt="${c.fname}">` : getEmoji(c.fname)}
+        </div>
+        <div class="customer-info">
+          <div class="name">${highlight(c.fname + ' ' + c.lname, search)}</div>
+          <div class="detail">
+            <span>📧 ${highlight(c.email, search)}</span>
+            ${c.phone ? `<span>📞 ${c.phone}</span>` : ''}
+            ${c.company ? `<span>🏢 ${highlight(c.company, search)}</span>` : ''}
+            ${c.location ? `<span>📍 ${c.location}</span>` : ''}
+          </div>
+          <div class="customer-tags">
+            <span class="status-badge status-${c.status}">${c.status.toUpperCase()}</span>
+            ${(c.tags || []).map((t, i) => `<span class="tag ${tagColors[i % tagColors.length]}" style="padding:2px 8px;font-size:10px">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon edit" data-action="edit" data-id="${c.id}" title="Edit">✏</button>
+          <button class="btn-icon delete" data-action="delete" data-id="${c.id}" title="Delete">🗑</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function highlight(text, search) {
+    if (!search || !text) return text;
+    const re = new RegExp(`(${search.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return text.replace(re, `<mark style="background:#00f5ff33;color:var(--neon-cyan);border-radius:2px">$1</mark>`);
+  }
+
+  function updateStats() {
+    document.getElementById('stat-total').textContent = customers.length;
+    document.getElementById('stat-active').textContent = customers.filter(c => c.status === 'active').length;
+    document.getElementById('stat-vip').textContent = customers.filter(c => c.status === 'vip').length;
+  }
+
+  function save() { localStorage.setItem('neonvault-customers', JSON.stringify(customers)); }
+
+  function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+  function getEmoji(name) {
+    const emojis = ['😎', '🧑‍💻', '👩‍💼', '🧑‍🚀', '👨‍🎨', '🧑‍🔬', '👩‍🔧', '🧑‍🎤'];
+    return emojis[(name.charCodeAt(0) || 0) % emojis.length];
+  }
+
+  // TOAST
+  function showToast(msg, type = 'info') {
+    const icons = { success: '✅', error: '❌', info: '💡' };
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${icons[type]}</span> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  }
+
+  // EVENT DELEGATION for edit/delete buttons
+  document.getElementById('customers-list').addEventListener('click', function(e) {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    e.stopPropagation();
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    if (action === 'edit') editCustomer(id);
+    else if (action === 'delete') deleteCustomer(id);
+  });
+
+  // INIT
+  renderList();
+  updateStats();
+
+  // Add shake keyframes dynamically
+  const style = document.createElement('style');
+  style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }`;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
